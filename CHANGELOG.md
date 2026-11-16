@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to `mindtwo/wordpress-flipbook` will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 1.0.0 - unreleased
+
+### Added
+
+- Block "Flipbook" (media placeholder, preview, title, download toggle) and shortcode `[flipbook]`.
+- Conversion of uploaded PDFs in the background via Action Scheduler or WP-Cron; builds are versioned, the previous edition stays online until the new one is complete.
+- Box *Flipbook* on the edit screen of a PDF: status, shortcode, **Replace PDF** under the same ID and URL, regenerate. Support for "Enable Media Replace".
+- Overview **Media → Flipbooks** with status, progress, errors, accessibility hint and regenerate.
+- Viewer files are published to the uploads directory per version (works with Bedrock).
+- Filter `mindtwo_flipbook_options` for image widths, format, quality and page limit.
+- English and German interface, release ZIP via `bin/build-zip.sh`.

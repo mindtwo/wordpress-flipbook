@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'domain' => 'mindtwo-flipbook',
+    'plural-forms' => 'nplurals=2; plural=(n != 1);',
+    'language' => 'de_DE',
+    'messages' => [
+        'Ready' => 'Bereit',
+        'Processing … page %1$d of %2$s' => 'Wird verarbeitet … Seite %1$d von %2$s',
+        'Queued' => 'In Warteschlange',
+        'File changed, updating' => 'Datei geändert, wird aktualisiert',
+        'Failed' => 'Fehler',
+        'Not created yet' => 'Noch nicht erzeugt',
+        'Tagged PDF' => 'Getaggtes PDF',
+        'Not tagged' => 'Nicht getaggt',
+        'Export as PDF/UA for full accessibility.' => 'Für volle Barrierefreiheit als PDF/UA exportieren.',
+        'Flipbooks' => 'Flipbooks',
+        'Flipbook' => 'Flipbook',
+        'You are not allowed to do this.' => 'Dazu fehlt Ihnen die Berechtigung.',
+        'PDFs from the media library are converted into a flipbook automatically. Insert them with the block "Flipbook" or the shortcode [flipbook id="…"]. This page shows the status and lets you restart a conversion.' => 'PDFs aus der Mediathek werden automatisch in eine Blätteransicht umgewandelt. Eingefügt werden sie mit dem Block „Flipbook“ oder dem Shortcode [flipbook id="…"]. Hier sehen Sie den Stand und können die Umwandlung neu starten.',
+        'Conversion started.' => 'Umwandlung gestartet.',
+        'poppler-utils (pdftoppm) are missing on the server, so no flipbooks can be created. Please ask your developers to run: sudo apt install poppler-utils' => 'Auf dem Server fehlen die poppler-utils (pdftoppm), daher können keine Flipbooks erzeugt werden. Bitte die Entwicklung informieren: sudo apt install poppler-utils',
+        'No PDFs yet.' => 'Noch keine PDFs vorhanden.',
+        'File' => 'Datei',
+        'Status' => 'Status',
+        'Pages' => 'Seiten',
+        'Accessibility' => 'Barrierefreiheit',
+        'Shortcode' => 'Shortcode',
+        'Regenerate' => 'Neu erzeugen',
+        'Replace PDF' => 'PDF ersetzen',
+        'Uploads a new edition under the same address. Pages that use this PDF show the new edition as soon as it is converted.' => 'Lädt eine neue Ausgabe unter derselben Adresse hoch. Seiten mit diesem PDF zeigen die neue Ausgabe, sobald sie umgewandelt ist.',
+        "block title\4Flipbook" => 'Flipbook',
+        "block description\4Page-flip view of a PDF from the media library." => 'Blätteransicht eines PDFs aus der Mediathek.',
+        "block keyword\4pdf" => 'pdf',
+        "block keyword\4magazine" => 'Magazin',
+        "block keyword\4catalogue" => 'Katalog',
+        "block keyword\4brochure" => 'Broschüre',
+        'Turns PDFs from the media library into self-hosted, accessible page-flip flipbooks. Block "Flipbook" and shortcode [flipbook id="…"]; overview under Media → Flipbooks.' => 'Macht aus PDFs der Mediathek selbst gehostete, barrierearme Blätteransichten. Block „Flipbook“ und Shortcode [flipbook id="…"]; Übersicht unter Medien → Flipbooks.',
+    ],
+];

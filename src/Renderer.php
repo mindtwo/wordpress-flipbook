@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Mindtwo\Flipbook\WordPress;
+
+use Mindtwo\Flipbook\Assets;
+use Mindtwo\Flipbook\Html;
+
+/**
+ * Frontend output for the block and the shortcode.
+ */
+final class Renderer
+{
+    public const HANDLE = 'mindtwo-flipbook';
+
+    public static function render(mixed $attributes): string
+    {
+        $attributes = Attributes::normalize($attributes);
+        $id = $attributes['id'];
+
+        if ($id === 0 || ! Flipbooks::isPdf($id)) {
+            return '';
+        }
+
+        // Self-healing: never converted, or the file changed without a hook (e.g. replaced via FTP).
+        if (Flipbooks::status($id)->version !== Flipbooks::fingerprint($id)) {
+            Flipbooks::queue($id);
+        }
+
+        self::enqueueAssets();
+
+        $lang = (string) get_bloginfo('language');
+        $published = Flipbooks::published($id);
+        $file = (string) get_attached_file($id);
+        $title = $attributes['title'] !== '' ? $attributes['title'] : ($published['manifest']->title ?? get_the_title($id));
+        $common = [
+            'id' => 'flipbook-'.$id,
+            'class' => $attributes['class'],
+            'title' => $title,
+            'pdf_url' => $attributes['download'] ? (string) wp_get_attachment_url($id) : null,
+            'pdf_size' => Html::fileSize((int) @filesize($file), $lang),
+            'lang' => $lang,
+        ];
+
+        return $published
+            ? Html::viewer($published['manifest'], $published['url'], $common + ['hash_key' => $attributes['hash_key'] ?: null])
+            : Html::placeholder($common + ['processing' => Flipbooks::status($id)->isPending()]);
+    }
+
+    /**
+     * The viewer files are copied from the Composer package into the uploads directory once per
+     * version, so they are reachable even when vendor/ lies outside the web root (Bedrock).
+     */
+    public static function enqueueAssets(): void
+    {
+        if (wp_script_is(self::HANDLE, 'enqueued')) {
+            return;
+        }
+
+        $version = Assets::version();
+        $uploads = wp_upload_dir();
+        $dir = trailingslashit($uploads['basedir']).'flipbook-assets/'.$version;
+        $url = trailingslashit($uploads['baseurl']).'flipbook-assets/'.$version;
+
+        if (! is_file($dir.'/flipbook.js')) {
+            Assets::publish($dir);
+        }
+
+        wp_enqueue_style(self::HANDLE, $url.'/flipbook.css', [], $version);
+        wp_enqueue_script(self::HANDLE, $url.'/flipbook.js', [], $version, ['strategy' => 'defer', 'in_footer' => true]);
+    }
+}
