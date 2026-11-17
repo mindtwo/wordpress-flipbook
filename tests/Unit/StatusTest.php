@@ -24,3 +24,13 @@ it('knows pending and outdated states', function () {
         ->and(Status::fromArray(['state' => 'ready', 'version' => 'a'])->isOutdated('b'))->toBeTrue()
         ->and(Status::fromArray(['state' => 'ready', 'version' => 'a'])->isOutdated('a'))->toBeFalse();
 });
+
+it('treats a pending conversion without progress as abandoned', function () {
+    $now = 1_800_000_000;
+
+    expect(Status::fromArray(['state' => 'processing', 'updated' => $now - 60])->isStale($now, 900))->toBeFalse()
+        ->and(Status::fromArray(['state' => 'processing', 'updated' => $now - 901])->isStale($now, 900))->toBeTrue()
+        ->and(Status::fromArray(['state' => 'queued'])->isStale($now, 900))->toBeTrue()
+        ->and(Status::fromArray(['state' => 'ready', 'updated' => $now - 99999])->isStale($now, 900))->toBeFalse()
+        ->and(Status::fromArray(['state' => 'failed'])->isStale($now, 900))->toBeFalse();
+});

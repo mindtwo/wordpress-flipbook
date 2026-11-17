@@ -28,6 +28,7 @@ final class Status
         public readonly ?int $pages = null,
         public readonly ?bool $tagged = null,
         public readonly ?string $error = null,
+        public readonly ?int $updated = null,
     ) {}
 
     public static function fromArray(mixed $data): self
@@ -48,6 +49,7 @@ final class Status
             pages: $int('pages'),
             tagged: isset($data['tagged']) ? (bool) $data['tagged'] : null,
             error: $string('error'),
+            updated: $int('updated'),
         );
     }
 
@@ -65,6 +67,7 @@ final class Status
             'pages' => $this->pages,
             'tagged' => $this->tagged,
             'error' => $this->error,
+            'updated' => $this->updated,
         ];
     }
 
@@ -79,6 +82,15 @@ final class Status
     public function isPending(): bool
     {
         return in_array($this->state, [self::QUEUED, self::PROCESSING], true);
+    }
+
+    /**
+     * Queued or running, but without progress for longer than $seconds: the conversion was
+     * abandoned (cron request killed, PHP timeout) and may be started again.
+     */
+    public function isStale(int $now, int $seconds): bool
+    {
+        return $this->isPending() && ($this->updated === null || $this->updated < $now - $seconds);
     }
 
     /** Ready, but the file changed since the active build was made. */

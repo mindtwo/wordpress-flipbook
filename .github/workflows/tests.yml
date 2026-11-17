@@ -15,9 +15,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3', '8.4']
+        php: ['8.2', '8.3', '8.4', '8.5']
+        stability: [prefer-stable]
+        include:
+          - php: '8.2'
+            stability: prefer-lowest
 
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }} (${{ matrix.stability }})
 
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +58,7 @@ jobs:
           extensions: gd
           coverage: none
 
-      - run: composer update --prefer-stable --no-interaction --no-progress
+      - run: composer update --${{ matrix.stability }} --prefer-stable --no-interaction --no-progress
 
       - run: vendor/bin/pest --ci
 

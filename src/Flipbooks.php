@@ -23,6 +23,9 @@ final class Flipbooks
 
     public const GROUP = 'mindtwo-flipbook';
 
+    /** Seconds without progress after which a pending conversion counts as abandoned. */
+    public const STALE_AFTER = 900;
+
     public static function options(): Options
     {
         /** @var array<string, mixed> $config */
@@ -51,7 +54,7 @@ final class Flipbooks
      */
     public static function writeStatus(int $id, array $changes): Status
     {
-        $status = self::status($id)->with($changes);
+        $status = self::status($id)->with($changes + ['updated' => time()]);
         update_post_meta($id, Status::META_KEY, $status->toArray());
 
         return $status;
@@ -75,6 +78,33 @@ final class Flipbooks
         return trailingslashit(wp_upload_dir()['baseurl']).'flipbooks/'.$id;
     }
 
+    /**
+     * Has the current file already been queued or converted? An abandoned conversion does not
+     * count, so it is started again.
+     */
+    public static function isCurrent(int $id): bool
+    {
+        $status = self::status($id);
+
+        return $status->version === self::fingerprint($id) && ! $status->isStale(time(), self::staleAfter());
+    }
+
+    public static function staleAfter(): int
+    {
+        return max(60, (int) apply_filters('mindtwo_flipbook_stale_after', self::STALE_AFTER));
+    }
+
+    /**
+     * Is the given conversion still the one the status expects? Outdated runs must not write.
+     * Reads the stored status every time, the answer changes while a conversion runs.
+     *
+     * @phpstan-impure
+     */
+    public static function expects(int $id, string $version): bool
+    {
+        return self::status($id)->version === $version && self::fingerprint($id) === $version;
+    }
+
     /** Queues a conversion unless the current file is already queued or converted. */
     public static function queue(int $id, bool $force = false): void
     {
@@ -84,7 +114,7 @@ final class Flipbooks
 
         $fingerprint = self::fingerprint($id);
 
-        if (! $force && self::status($id)->version === $fingerprint) {
+        if (! $force && self::isCurrent($id)) {
             return;
         }
 
@@ -99,7 +129,7 @@ final class Flipbooks
         $args = [$id, $fingerprint];
 
         if (function_exists('as_enqueue_async_action')) {
-            as_enqueue_async_action(self::HOOK, $args, self::GROUP);
+            as_enqueue_async_action(self::HOOK, $args, self::GROUP, true); // unique: no second run of the same version
 
             return;
         }
@@ -111,7 +141,7 @@ final class Flipbooks
     /** Runs a queued conversion (WP-Cron or Action Scheduler). */
     public static function generate(int $id, string $version): void
     {
-        if (! self::isPdf($id) || self::fingerprint($id) !== $version) {
+        if (! self::isPdf($id) || ! self::expects($id, $version)) {
             return; // deleted or replaced again in the meantime
         }
 
@@ -127,9 +157,18 @@ final class Flipbooks
             self::writeStatus($id, ['state' => Status::PROCESSING, 'progress' => 0]);
 
             $title = get_the_title($id) ?: pathinfo($pdf, PATHINFO_FILENAME);
-            $manifest = (new Builder(self::options()))->build($pdf, $target, $title, static function (int $done, int $total) use ($id): void {
-                self::writeStatus($id, ['progress' => $done, 'total' => $total]);
+            $manifest = (new Builder(self::options()))->build($pdf, $target, $title, static function (int $done, int $total) use ($id, $version): void {
+                if (self::expects($id, $version)) {
+                    self::writeStatus($id, ['progress' => $done, 'total' => $total]);
+                }
             });
+
+            // Checked again right before switching, so an older run never replaces a newer edition.
+            if (! self::expects($id, $version)) {
+                Builder::deleteDirectory($target);
+
+                return;
+            }
 
             self::writeStatus($id, [
                 'state' => Status::READY,
@@ -141,7 +180,10 @@ final class Flipbooks
             self::prune($id, $build);
         } catch (Throwable $e) {
             Builder::deleteDirectory($target);
-            self::writeStatus($id, ['state' => Status::FAILED, 'error' => $e->getMessage()]);
+
+            if (self::expects($id, $version)) {
+                self::writeStatus($id, ['state' => Status::FAILED, 'error' => $e->getMessage()]);
+            }
         }
     }
 
@@ -170,6 +212,7 @@ final class Flipbooks
         delete_post_meta($id, Status::META_KEY);
     }
 
+    /** Removes every build except the given one. */
     private static function prune(int $id, string $keep): void
     {
         foreach (glob(self::directory($id).'/*', GLOB_ONLYDIR) ?: [] as $dir) {

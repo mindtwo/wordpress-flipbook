@@ -23,8 +23,9 @@ final class Renderer
             return '';
         }
 
-        // Self-healing: never converted, or the file changed without a hook (e.g. replaced via FTP).
-        if (Flipbooks::status($id)->version !== Flipbooks::fingerprint($id)) {
+        // Self-healing: never converted, the file changed without a hook (e.g. replaced via FTP) or
+        // a conversion was abandoned. The conversion itself runs in WP-Cron or Action Scheduler.
+        if (! Flipbooks::isCurrent($id)) {
             Flipbooks::queue($id);
         }
 
