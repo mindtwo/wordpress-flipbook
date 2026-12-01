@@ -14,7 +14,8 @@
         var media = wp.data.useSelect(function (select) {
             return props.id ? select('core').getMedia(props.id) : null;
         }, [props.id]);
-        var name = media ? (media.title && media.title.rendered) || media.source_url : '…';
+        // The raw title: the rendered one contains HTML entities (&#8211;, &#038; …).
+        var name = media ? (media.title && media.title.raw) || media.source_url : '…';
 
         return el('div', {
             style: {

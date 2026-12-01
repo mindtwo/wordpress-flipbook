@@ -72,6 +72,18 @@ final class Flipbooks
         return substr(md5($id.'|'.$relative.'|'.(string) @filesize($file).'|'.(string) @filemtime($file)), 0, 10);
     }
 
+    /**
+     * The attachment title as entered, read on every render so renaming takes effect at once.
+     * get_the_title() is not used: it returns texturised HTML entities, which would be escaped twice.
+     */
+    public static function title(int $id): string
+    {
+        $title = get_post_field('post_title', $id, 'raw');
+        $title = is_string($title) ? trim($title) : '';
+
+        return $title !== '' ? $title : pathinfo((string) get_attached_file($id), PATHINFO_FILENAME);
+    }
+
     public static function directory(int $id): string
     {
         return trailingslashit(wp_upload_dir()['basedir']).'flipbooks/'.$id;
@@ -164,8 +176,7 @@ final class Flipbooks
         try {
             self::writeStatus($id, ['state' => Status::PROCESSING, 'progress' => 0]);
 
-            $title = get_the_title($id) ?: pathinfo($pdf, PATHINFO_FILENAME);
-            $manifest = (new Builder(self::options()))->build($pdf, $target, $title, static function (int $done, int $total) use ($id, $version): void {
+            $manifest = (new Builder(self::options()))->build($pdf, $target, self::title($id), static function (int $done, int $total) use ($id, $version): void {
                 if (self::expects($id, $version)) {
                     self::writeStatus($id, ['progress' => $done, 'total' => $total]);
                 }

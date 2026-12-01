@@ -65,7 +65,7 @@ final class Renderer
         $lang = (string) get_bloginfo('language');
         $published = Flipbooks::published($id);
         $file = (string) get_attached_file($id);
-        $title = $attributes['title'] !== '' ? $attributes['title'] : ($published['manifest']->title ?? get_the_title($id));
+        $title = $attributes['title'] !== '' ? $attributes['title'] : Flipbooks::title($id);
         $common = [
             'id' => 'flipbook-'.$id,
             'class' => $attributes['class'],
