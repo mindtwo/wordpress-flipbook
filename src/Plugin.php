@@ -41,7 +41,7 @@ final class Plugin
         }, 10, 3);
 
         // Background conversion (Action Scheduler if available, WP-Cron otherwise).
-        add_action(Flipbooks::HOOK, static fn (mixed $id, mixed $version) => Flipbooks::generate((int) $id, (string) $version), 10, 2);
+        add_action(Flipbooks::HOOK, static fn (mixed $id, mixed $version, mixed $run = '') => Flipbooks::generate((int) $id, (string) $version, (string) $run), 10, 3);
 
         if (is_admin()) {
             (new AdminPage)->register();

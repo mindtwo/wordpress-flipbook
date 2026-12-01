@@ -12,10 +12,10 @@ it('reads stored meta defensively', function () {
 });
 
 it('round-trips and merges changes', function () {
-    $status = Status::fromArray(['state' => 'queued', 'version' => 'abc', 'active' => 'old-1'])
-        ->with(['state' => 'ready', 'active' => 'abc-2', 'pages' => 3]);
+    $status = Status::fromArray(['state' => 'queued', 'version' => 'abc', 'run' => 'r1', 'active' => 'old-1'])
+        ->with(['state' => 'ready', 'active' => 'abc-r1', 'pages' => 3]);
 
-    expect($status->toArray())->toMatchArray(['state' => 'ready', 'version' => 'abc', 'active' => 'abc-2', 'pages' => 3]);
+    expect($status->toArray())->toMatchArray(['state' => 'ready', 'version' => 'abc', 'run' => 'r1', 'active' => 'abc-r1', 'pages' => 3]);
 });
 
 it('knows pending and outdated states', function () {

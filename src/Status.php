@@ -22,6 +22,7 @@ final class Status
     public function __construct(
         public readonly ?string $state = null,
         public readonly ?string $version = null,
+        public readonly ?string $run = null,
         public readonly ?string $active = null,
         public readonly int $progress = 0,
         public readonly ?int $total = null,
@@ -43,6 +44,7 @@ final class Status
         return new self(
             state: $string('state'),
             version: $string('version'),
+            run: $string('run'),
             active: $string('active'),
             progress: $int('progress') ?? 0,
             total: $int('total'),
@@ -61,6 +63,7 @@ final class Status
         return [
             'state' => $this->state,
             'version' => $this->version,
+            'run' => $this->run,
             'active' => $this->active,
             'progress' => $this->progress,
             'total' => $this->total,

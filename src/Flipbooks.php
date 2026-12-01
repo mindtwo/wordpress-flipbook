@@ -7,6 +7,7 @@ namespace Mindtwo\Flipbook\WordPress;
 use Mindtwo\Flipbook\Builder;
 use Mindtwo\Flipbook\Manifest;
 use Mindtwo\Flipbook\Options;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -113,17 +114,25 @@ final class Flipbooks
     }
 
     /**
-     * Is the given conversion still the one the status expects? Outdated runs must not write.
-     * Reads the stored status every time, the answer changes while a conversion runs.
+     * Is the given run still the one the status expects? Every queue() starts a new run, so older
+     * runs and runs for a replaced file must not write. Reads the stored status every time, past
+     * the object cache: the answer changes while a conversion runs.
      *
      * @phpstan-impure
      */
-    public static function expects(int $id, string $version): bool
+    public static function expects(int $id, string $version, string $run): bool
     {
-        return self::status($id)->version === $version && self::fingerprint($id) === $version;
+        wp_cache_delete($id, 'post_meta');
+        $status = self::status($id);
+
+        return $status->run === $run && $status->version === $version && self::fingerprint($id) === $version;
     }
 
-    /** Queues a conversion unless the current file is already queued or converted. */
+    /**
+     * Queues a conversion unless the current file is already queued or converted. Every queued
+     * conversion is a new run that supersedes all earlier runs of the PDF: they stop at their
+     * next page, or return without work if they have not started yet.
+     */
     public static function queue(int $id, bool $force = false): void
     {
         if (! self::isPdf($id)) {
@@ -136,22 +145,23 @@ final class Flipbooks
             return;
         }
 
+        $run = strtolower(wp_generate_password(8, false));
+
         self::writeStatus($id, [
             'state' => Status::QUEUED,
             'version' => $fingerprint,
+            'run' => $run,
             'progress' => 0,
             'total' => null,
             'error' => null,
         ]);
 
-        $args = [$id, $fingerprint];
+        $args = [$id, $fingerprint, $run];
 
-        if (function_exists('as_enqueue_async_action') && function_exists('as_has_scheduled_action')) {
-            // Not the "unique" flag: it compares hook and group only, so it would drop the
-            // conversions of all other PDFs. The arguments identify the file version.
-            if (! as_has_scheduled_action(self::HOOK, $args, self::GROUP)) {
-                as_enqueue_async_action(self::HOOK, $args, self::GROUP);
-            }
+        // Without the "unique" flag of Action Scheduler: it compares hook and group only, so it
+        // would drop the conversions of all other PDFs. The run token makes every job distinct.
+        if (function_exists('as_enqueue_async_action')) {
+            as_enqueue_async_action(self::HOOK, $args, self::GROUP);
 
             return;
         }
@@ -161,31 +171,35 @@ final class Flipbooks
     }
 
     /** Runs a queued conversion (WP-Cron or Action Scheduler). */
-    public static function generate(int $id, string $version): void
+    public static function generate(int $id, string $version, string $run): void
     {
-        if (! self::isPdf($id) || ! self::expects($id, $version)) {
-            return; // deleted or replaced again in the meantime
+        // Superseded by a newer run, deleted or replaced in the meantime, or already started.
+        if (! self::isPdf($id) || ! self::expects($id, $version, $run) || self::status($id)->state !== Status::QUEUED) {
+            return;
         }
 
         if (function_exists('set_time_limit')) {
             @set_time_limit(0);
         }
 
-        $build = $version.'-'.strtolower(wp_generate_password(6, false));
+        $build = $version.'-'.$run;
         $target = self::directory($id).'/'.$build;
         $pdf = (string) get_attached_file($id);
 
         try {
             self::writeStatus($id, ['state' => Status::PROCESSING, 'progress' => 0]);
 
-            $manifest = (new Builder(self::options()))->build($pdf, $target, self::title($id), static function (int $done, int $total) use ($id, $version): void {
-                if (self::expects($id, $version)) {
-                    self::writeStatus($id, ['progress' => $done, 'total' => $total]);
+            $manifest = (new Builder(self::options()))->build($pdf, $target, self::title($id), static function (int $done, int $total) use ($id, $version, $run): void {
+                // A newer run took over: stop instead of rendering the remaining pages.
+                if (! self::expects($id, $version, $run)) {
+                    throw new RuntimeException('The conversion was superseded by a newer one.');
                 }
+
+                self::writeStatus($id, ['progress' => $done, 'total' => $total]);
             });
 
             // Checked again right before switching, so an older run never replaces a newer edition.
-            if (! self::expects($id, $version)) {
+            if (! self::expects($id, $version, $run)) {
                 Builder::deleteDirectory($target);
 
                 return;
@@ -193,8 +207,12 @@ final class Flipbooks
 
             $previous = self::status($id)->active;
 
+            // Version and run are written explicitly: should a newer run have been queued in the
+            // meantime, the status still describes this build, so a changed file is detected.
             self::writeStatus($id, [
                 'state' => Status::READY,
+                'version' => $version,
+                'run' => $run,
                 'active' => $build,
                 'pages' => $manifest->pageCount(),
                 'tagged' => $manifest->tagged,
@@ -207,8 +225,8 @@ final class Flipbooks
         } catch (Throwable $e) {
             Builder::deleteDirectory($target);
 
-            if (self::expects($id, $version)) {
-                self::writeStatus($id, ['state' => Status::FAILED, 'error' => $e->getMessage()]);
+            if (self::expects($id, $version, $run)) {
+                self::writeStatus($id, ['state' => Status::FAILED, 'version' => $version, 'run' => $run, 'error' => $e->getMessage()]);
             }
         }
     }
