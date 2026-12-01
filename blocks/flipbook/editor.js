@@ -35,7 +35,8 @@
                     value: props.id,
                     onSelect: props.onSelect,
                     render: function (o) {
-                        return el(c.Button, { variant: 'secondary', onClick: o.open }, __('Replace PDF', 'mindtwo-flipbook'));
+                        // Not "Replace PDF": the media box action overwrites the file site-wide.
+                        return el(c.Button, { variant: 'secondary', onClick: o.open }, __('Select another PDF', 'mindtwo-flipbook'));
                     }
                 })
             )
