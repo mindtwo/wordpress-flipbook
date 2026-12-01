@@ -106,6 +106,15 @@ add_filter('mindtwo_flipbook_convert_on_upload', '__return_false');
       }
   }, 10, 2);
   ```
+- Conversions run through Action Scheduler when another plugin ships it (WooCommerce and others),
+  otherwise through WP-Cron. Action Scheduler runs one batch at a time by default, so converting a
+  large PDF delays its other jobs (e.g. WooCommerce webhooks) for minutes, and jobs running longer
+  than five minutes may be listed as failed under **Tools → Scheduled Actions** although they
+  finish. To use WP-Cron instead:
+
+  ```php
+  add_filter('mindtwo_flipbook_use_action_scheduler', '__return_false');
+  ```
 - A conversion takes about 1–2 seconds per page. WP-Cron starts it with the next request to the
   site, so on sites with little traffic it may start late; a real cron (`DISABLE_WP_CRON` plus
   `wp cron event run --due-now`) or Action Scheduler makes it reliable.

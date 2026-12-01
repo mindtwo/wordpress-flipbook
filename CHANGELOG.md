@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Overview **Media → Flipbooks** with status, progress, errors, accessibility hint and regenerate.
 - Viewer files are published to the uploads directory per version (works with Bedrock).
 - Filter `mindtwo_flipbook_options` for image widths, format, quality and page limit.
+- Filter `mindtwo_flipbook_use_action_scheduler` to run conversions through WP-Cron although Action Scheduler is available.
 - Filter `mindtwo_flipbook_convert_on_upload` to convert a PDF only when it is first embedded instead of on upload.
 - Deactivation cancels pending conversions; deleting the plugin removes the flipbooks, the viewer files and the conversion status. An admin notice explains a missing `vendor/` directory.
 - English and German interface, release ZIP via `bin/build-zip.sh`.

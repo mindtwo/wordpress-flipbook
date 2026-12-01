@@ -176,9 +176,10 @@ final class Flipbooks
 
         $args = [$id, $fingerprint, $run];
 
-        // Without the "unique" flag of Action Scheduler: it compares hook and group only, so it
-        // would drop the conversions of all other PDFs. The run token makes every job distinct.
-        if (function_exists('as_enqueue_async_action')) {
+        // Action Scheduler runs one batch at a time by default, so a long conversion delays its other
+        // jobs; sites can choose WP-Cron instead. Without the "unique" flag of Action Scheduler: it
+        // compares hook and group only and would drop the conversions of all other PDFs.
+        if (function_exists('as_enqueue_async_action') && apply_filters('mindtwo_flipbook_use_action_scheduler', true)) {
             as_enqueue_async_action(self::HOOK, $args, self::GROUP);
 
             return;

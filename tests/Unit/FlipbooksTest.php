@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Brain\Monkey;
+use Brain\Monkey\Filters;
+use Brain\Monkey\Functions;
 use Mindtwo\Flipbook\WordPress\Flipbooks;
 use Mindtwo\Flipbook\WordPress\Status;
 use Mindtwo\Flipbook\WordPress\Tests\FakeWordPress;
@@ -44,6 +46,20 @@ it('queues every pdf as its own action scheduler job with a run token', function
         ->and($this->wp->jobs[1][1][0])->toBe(2)
         ->and($this->wp->status(1)->state)->toBe(Status::QUEUED)
         ->and($this->wp->status(1)->attempts)->toBe(1);
+});
+
+it('uses wp-cron when action scheduler is switched off, without spawning it', function () {
+    Filters\expectApplied('mindtwo_flipbook_use_action_scheduler')->once()->andReturn(false);
+    Functions\expect('wp_schedule_single_event')->once()->andReturnUsing(function (int $time, string $hook, array $args): bool {
+        expect($hook)->toBe(Flipbooks::HOOK)
+            ->and($args)->toBe([1, Flipbooks::fingerprint(1), $this->wp->status(1)->run]);
+
+        return true;
+    });
+
+    Flipbooks::queue(1);
+
+    expect($this->wp->jobs)->toBe([]);
 });
 
 it('queues a current file only when forced, as a new run', function () {
