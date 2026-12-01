@@ -54,6 +54,10 @@ jobs:
           extensions: gd
           coverage: none
 
+      # The conversion tests are skipped without poppler-utils.
+      - name: Install poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
       - run: composer update --${{ matrix.stability }} --prefer-stable --no-interaction --no-progress
 
       - run: vendor/bin/pest --ci

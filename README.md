@@ -119,6 +119,9 @@ composer install
 composer check   # pint --test, phpstan (level 8), pest
 ```
 
+The tests replace WordPress with [Brain Monkey](https://github.com/Brain-WP/BrainMonkey) and keep
+post meta in memory; the conversion tests need poppler-utils and are skipped without them.
+
 Check out [`base-flipbook`](https://github.com/mindtwo/base-flipbook) next to this repository; the
 core resolves through the path repository `../base-flipbook`. CI checks it out the same way (branch
 of the same name if it exists, otherwise `main`). Translations: `languages/` (PHP `.l10n.php` for the

@@ -26,6 +26,7 @@
         "mindtwo/base-flipbook": "^1.0"
     },
     "require-dev": {
+        "brain/monkey": "^2.8",
         "laravel/pint": "^1.13",
         "pestphp/pest": "^2.34|^3.0|^4.0",
         "php-stubs/wordpress-stubs": "^6.5",

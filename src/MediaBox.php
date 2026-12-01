@@ -148,6 +148,6 @@ final class MediaBox
     /** WordPress reports "Media file updated." regardless; the reason is shown after the redirect. */
     private static function fail(string $code): void
     {
-        add_filter('redirect_post_location', static fn (string $location): string => add_query_arg(self::ERROR, $code, $location));
+        add_filter('redirect_post_location', fn (string $location): string => add_query_arg(self::ERROR, $code, $location));
     }
 }
