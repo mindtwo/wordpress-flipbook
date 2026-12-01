@@ -27,8 +27,13 @@ Requirements: WordPress 6.5+, PHP 8.2+ with GD, poppler-utils on the server
 
 ### Classic WordPress without Composer (ZIP upload)
 
-Build the ZIP (`bin/build-zip.sh 1.0.0`, also attached to every CI run as artifact) and upload it
-under **Plugins → Add New → Upload Plugin**. The ZIP bundles its `vendor/` directory.
+Build the ZIP (also attached to every CI run as artifact) and upload it under
+**Plugins → Add New → Upload Plugin**. The ZIP bundles its `vendor/` directory. Until
+`mindtwo/base-flipbook` is published on Packagist, the script needs a local checkout of it:
+
+```bash
+BASE_FLIPBOOK_PATH=../base-flipbook bin/build-zip.sh 1.0.0   # writes dist/wordpress-flipbook-1.0.0.zip
+```
 
 ### Composer-based WordPress (Bedrock)
 

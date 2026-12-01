@@ -6,6 +6,11 @@
 #
 #   bin/build-zip.sh <version> [output-dir]
 #
+# Until mindtwo/base-flipbook is published on Packagist, BASE_FLIPBOOK_PATH must
+# point to a local checkout of it:
+#
+#   BASE_FLIPBOOK_PATH=../base-flipbook bin/build-zip.sh 1.0.0
+#
 # Only committed files of HEAD are packaged. The repository itself is never
 # modified; require-dev is stripped in the temporary build copy only.
 
