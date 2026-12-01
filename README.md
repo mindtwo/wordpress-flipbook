@@ -32,12 +32,13 @@ under **Plugins → Add New → Upload Plugin**. The ZIP bundles its `vendor/` d
 
 ### Composer-based WordPress (Bedrock)
 
-While the repositories are private, add them to the project's `composer.json` first:
+Until the packages are published on Packagist, add the repositories to the project's
+`composer.json` first:
 
 ```json
 "repositories": [
-    { "type": "vcs", "url": "git@github.com:mindtwo/base-flipbook.git" },
-    { "type": "vcs", "url": "git@github.com:mindtwo/wordpress-flipbook.git" }
+    { "type": "vcs", "url": "https://github.com/mindtwo/base-flipbook" },
+    { "type": "vcs", "url": "https://github.com/mindtwo/wordpress-flipbook" }
 ]
 ```
 
@@ -93,9 +94,8 @@ composer check   # pint --test, phpstan (level 8), pest
 
 Check out [`base-flipbook`](https://github.com/mindtwo/base-flipbook) next to this repository; the
 core resolves through the path repository `../base-flipbook`. CI checks it out the same way (branch
-of the same name if it exists, otherwise `main`); while the repository is private this needs the
-secret `MINDTWO_PACKAGES_TOKEN` with read access. Translations: `languages/` (PHP `.l10n.php` for
-the server, JSON for the block editor).
+of the same name if it exists, otherwise `main`). Translations: `languages/` (PHP `.l10n.php` for the
+server, JSON for the block editor).
 
 ## License
 
