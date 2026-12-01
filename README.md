@@ -28,24 +28,16 @@ Requirements: WordPress 6.5+, PHP 8.2+ with GD, poppler-utils on the server
 ### Classic WordPress without Composer (ZIP upload)
 
 Build the ZIP (also attached to every CI run as artifact) and upload it under
-**Plugins → Add New → Upload Plugin**. The ZIP bundles its `vendor/` directory. Until
-`mindtwo/base-flipbook` is published on Packagist, the script needs a local checkout of it:
+**Plugins → Add New → Upload Plugin**. The ZIP bundles its `vendor/` directory, with
+`mindtwo/base-flipbook` from Packagist:
 
 ```bash
-BASE_FLIPBOOK_PATH=../base-flipbook bin/build-zip.sh 1.0.0   # writes dist/wordpress-flipbook-1.0.0.zip
+bin/build-zip.sh 1.0.0   # writes dist/wordpress-flipbook-1.0.0.zip
 ```
+
+To bundle an unreleased core instead, set `BASE_FLIPBOOK_PATH=../base-flipbook`.
 
 ### Composer-based WordPress (Bedrock)
-
-Until the packages are published on Packagist, add the repositories to the project's
-`composer.json` first:
-
-```json
-"repositories": [
-    { "type": "vcs", "url": "https://github.com/mindtwo/base-flipbook" },
-    { "type": "vcs", "url": "https://github.com/mindtwo/wordpress-flipbook" }
-]
-```
 
 ```bash
 composer require mindtwo/wordpress-flipbook
@@ -136,9 +128,10 @@ composer check   # pint --test, phpstan (level 8), pest
 The tests replace WordPress with [Brain Monkey](https://github.com/Brain-WP/BrainMonkey) and keep
 post meta in memory; the conversion tests need poppler-utils and are skipped without them.
 
-Check out [`base-flipbook`](https://github.com/mindtwo/base-flipbook) next to this repository; the
-core resolves through the path repository `../base-flipbook`. CI checks it out the same way (branch
-of the same name if it exists, otherwise `main`). Translations: `languages/` (PHP `.l10n.php` for the
+Standalone, the core `mindtwo/base-flipbook` comes from Packagist; CI removes the path repository
+`base-flipbook` when `../base-flipbook` does not exist. To develop against unreleased core changes,
+work in the monorepo [`mindtwo/flipbook.mindtwo.packages`](https://github.com/mindtwo/flipbook.mindtwo.packages),
+where the core resolves through that path repository. Translations: `languages/` (PHP `.l10n.php` for the
 server, JSON for the block editor).
 
 ## License

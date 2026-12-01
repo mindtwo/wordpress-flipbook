@@ -5,10 +5,6 @@ on:
     branches: [main]
   pull_request:
 
-defaults:
-  run:
-    working-directory: wordpress-flipbook
-
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -25,28 +21,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: wordpress-flipbook
-
-      # Check out base-flipbook next to the package, on the branch with the same name if it
-      # exists (pull requests across both repositories), otherwise main.
-      - name: Resolve base-flipbook branch
-        id: base
-        working-directory: .
-        env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: |
-          if git ls-remote --exit-code --heads https://github.com/mindtwo/base-flipbook.git "$BRANCH" >/dev/null 2>&1; then
-            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
-          else
-            echo "ref=main" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/checkout@v4
-        with:
-          repository: mindtwo/base-flipbook
-          ref: ${{ steps.base.outputs.ref }}
-          path: base-flipbook
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -58,6 +32,14 @@ jobs:
       - name: Install poppler-utils
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
 
+      # The path repository ../base-flipbook only exists in the monorepo
+      # (mindtwo/flipbook.mindtwo.packages); standalone, the core comes from Packagist.
+      - name: Drop the monorepo path repository when building standalone
+        run: |
+          if [ ! -d ../base-flipbook ]; then
+            composer config --unset repositories.base-flipbook
+          fi
+
       - run: composer update --${{ matrix.stability }} --prefer-stable --no-interaction --no-progress
 
       - run: vendor/bin/pest --ci
@@ -68,28 +50,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: wordpress-flipbook
-
-      # Check out base-flipbook next to the package, on the branch with the same name if it
-      # exists (pull requests across both repositories), otherwise main.
-      - name: Resolve base-flipbook branch
-        id: base
-        working-directory: .
-        env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
-        run: |
-          if git ls-remote --exit-code --heads https://github.com/mindtwo/base-flipbook.git "$BRANCH" >/dev/null 2>&1; then
-            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
-          else
-            echo "ref=main" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/checkout@v4
-        with:
-          repository: mindtwo/base-flipbook
-          ref: ${{ steps.base.outputs.ref }}
-          path: base-flipbook
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -97,9 +57,8 @@ jobs:
           tools: composer:v2
           coverage: none
 
+      # bin/build-zip.sh resolves mindtwo/base-flipbook from Packagist.
       - name: Build the ZIP with the version from the plugin header
-        env:
-          BASE_FLIPBOOK_PATH: ${{ github.workspace }}/base-flipbook
         run: |
           version="$(sed -n 's/^ \* Version: *//p' wordpress-flipbook.php | tr -d '[:space:]')"
           bin/build-zip.sh "$version" dist
@@ -107,4 +66,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: wordpress-flipbook-zip
-          path: wordpress-flipbook/dist/*.zip
+          path: dist/*.zip
