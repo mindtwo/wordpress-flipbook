@@ -59,6 +59,8 @@ final class FakeWordPress
 
             return count($this->jobs);
         });
+        Functions\when('as_has_scheduled_action')->alias(fn (string $hook, array $args): bool => in_array($args, array_column($this->jobs, 1), true));
+        Functions\when('wp_next_scheduled')->justReturn(false);
     }
 
     /** Adds a PDF attachment; the file is copied into the uploads directory. */

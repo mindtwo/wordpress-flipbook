@@ -14,7 +14,7 @@ final class StatusLabel
         $status = Flipbooks::status($id);
         $state = match (true) {
             $status->isOutdated(Flipbooks::fingerprint($id)) => 'outdated',
-            $status->isStale(time(), Flipbooks::staleAfter()) => 'interrupted',
+            $status->state === Status::PROCESSING && $status->isStale(time(), Flipbooks::staleAfter()) => 'interrupted',
             default => $status->state,
         };
 

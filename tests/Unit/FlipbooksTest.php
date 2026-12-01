@@ -75,6 +75,28 @@ it('queues a current file only when forced, as a new run', function () {
         ->and($this->wp->jobs[1][1][2])->toBe($this->wp->status(1)->run);
 });
 
+it('lets a queued job wait behind others, but queues a lost one again', function () {
+    Flipbooks::queue(1);
+    $waiting = $this->wp->status(1)->toArray();
+    $this->wp->setStatus(1, ['updated' => time() - 3600] + $waiting);
+
+    Flipbooks::queue(1);
+
+    expect($this->wp->jobs)->toHaveCount(1)
+        ->and($this->wp->status(1)->run)->toBe($waiting['run'])
+        ->and($this->wp->status(1)->attempts)->toBe(1)
+        ->and(Flipbooks::isCurrent(1))->toBeTrue();
+
+    $this->wp->jobs = []; // the job got lost, e.g. the plugin was deactivated
+    $this->wp->setStatus(1, ['updated' => time() - 3600] + $waiting);
+
+    Flipbooks::queue(1);
+
+    expect($this->wp->jobs)->toHaveCount(1)
+        ->and($this->wp->status(1)->run)->not->toBe($waiting['run'])
+        ->and($this->wp->status(1)->attempts)->toBe(2);
+});
+
 it('converts a ready flipbook again when its files are gone', function () {
     $this->wp->setStatus(1, ['state' => Status::READY, 'version' => Flipbooks::fingerprint(1), 'run' => 'r1', 'active' => 'gone']);
     expect(Flipbooks::isCurrent(1))->toBeFalse();

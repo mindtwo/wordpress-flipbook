@@ -153,8 +153,17 @@ final class Flipbooks
             return;
         }
 
-        // Pending for the same file, but abandoned: the request was killed, e.g. by a time limit.
         $status = self::status($id);
+
+        // Queued long ago, but the job still waits, e.g. behind other conversions in Action
+        // Scheduler: keep its place in the queue and look again after another staleAfter().
+        if (! $force && $status->state === Status::QUEUED && $status->version === $fingerprint && $status->run !== null && self::isScheduled([$id, $fingerprint, $status->run])) {
+            self::writeStatus($id, []);
+
+            return;
+        }
+
+        // Pending for the same file, but abandoned: the request was killed, e.g. by a time limit.
         $attempts = ! $force && $status->isPending() && $status->version === $fingerprint ? $status->attempts + 1 : 1;
 
         if ($attempts > self::MAX_ATTEMPTS) {
@@ -254,6 +263,20 @@ final class Flipbooks
                 self::writeStatus($id, ['state' => Status::FAILED, 'version' => $version, 'run' => $run, 'error' => $e->getMessage()]);
             }
         }
+    }
+
+    /**
+     * Is the job with these arguments still waiting or running?
+     *
+     * @param  array{int, string, string}  $args
+     */
+    private static function isScheduled(array $args): bool
+    {
+        if (function_exists('as_has_scheduled_action') && as_has_scheduled_action(self::HOOK, $args, self::GROUP)) {
+            return true;
+        }
+
+        return wp_next_scheduled(self::HOOK, $args) !== false;
     }
 
     /**
