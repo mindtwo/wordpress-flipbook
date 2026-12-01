@@ -11,6 +11,8 @@ return [
         'Processing … page %1$d of %2$s' => 'Wird verarbeitet … Seite %1$d von %2$s',
         'Queued' => 'In Warteschlange',
         'File changed, updating' => 'Datei geändert, wird aktualisiert',
+        'Interrupted, restarts on the next page view or with "Regenerate"' => 'Unterbrochen, startet beim nächsten Seitenaufruf oder mit „Neu erzeugen“ neu',
+        'The conversion was interrupted %d times, probably by a time limit of the server. Raise the time limit or split the PDF, then click "Regenerate".' => 'Die Umwandlung wurde %d-mal abgebrochen, vermutlich durch ein Zeitlimit des Servers. Erhöhen Sie das Zeitlimit oder teilen Sie das PDF auf und klicken Sie dann auf „Neu erzeugen“.',
         'Failed' => 'Fehler',
         'Not created yet' => 'Noch nicht erzeugt',
         'Tagged PDF' => 'Getaggtes PDF',

@@ -29,6 +29,9 @@ final class Flipbooks
     /** Seconds without progress after which a pending conversion counts as abandoned. */
     public const STALE_AFTER = 900;
 
+    /** Runs per file version; an abandoned conversion is restarted until this limit. */
+    public const MAX_ATTEMPTS = 3;
+
     public static function options(): Options
     {
         /** @var array<string, mixed> $config */
@@ -145,12 +148,27 @@ final class Flipbooks
             return;
         }
 
+        // Pending for the same file, but abandoned: the request was killed, e.g. by a time limit.
+        $status = self::status($id);
+        $attempts = ! $force && $status->isPending() && $status->version === $fingerprint ? $status->attempts + 1 : 1;
+
+        if ($attempts > self::MAX_ATTEMPTS) {
+            self::writeStatus($id, ['state' => Status::FAILED, 'run' => null, 'error' => sprintf(
+                /* translators: %d: number of attempts */
+                __('The conversion was interrupted %d times, probably by a time limit of the server. Raise the time limit or split the PDF, then click "Regenerate".', 'mindtwo-flipbook'),
+                self::MAX_ATTEMPTS,
+            )]);
+
+            return;
+        }
+
         $run = strtolower(wp_generate_password(8, false));
 
         self::writeStatus($id, [
             'state' => Status::QUEUED,
             'version' => $fingerprint,
             'run' => $run,
+            'attempts' => $attempts,
             'progress' => 0,
             'total' => null,
             'error' => null,

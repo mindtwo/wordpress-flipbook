@@ -12,7 +12,11 @@ final class StatusLabel
     public static function badge(int $id): string
     {
         $status = Flipbooks::status($id);
-        $state = $status->isOutdated(Flipbooks::fingerprint($id)) ? 'outdated' : $status->state;
+        $state = match (true) {
+            $status->isOutdated(Flipbooks::fingerprint($id)) => 'outdated',
+            $status->isStale(time(), Flipbooks::staleAfter()) => 'interrupted',
+            default => $status->state,
+        };
 
         [$label, $color] = match ($state) {
             Status::READY => [__('Ready', 'mindtwo-flipbook'), '#17692f'],
@@ -24,6 +28,7 @@ final class StatusLabel
             ), '#7a5300'],
             Status::QUEUED => [__('Queued', 'mindtwo-flipbook'), '#7a5300'],
             'outdated' => [__('File changed, updating', 'mindtwo-flipbook'), '#7a5300'],
+            'interrupted' => [__('Interrupted, restarts on the next page view or with "Regenerate"', 'mindtwo-flipbook'), '#7a5300'],
             Status::FAILED => [__('Failed', 'mindtwo-flipbook'), '#8a1c1c'],
             default => [__('Not created yet', 'mindtwo-flipbook'), '#50575e'],
         };

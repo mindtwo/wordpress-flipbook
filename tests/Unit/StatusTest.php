@@ -8,7 +8,9 @@ it('reads stored meta defensively', function () {
     expect(Status::fromArray('broken')->state)->toBeNull()
         ->and(Status::fromArray(['state' => 'ready', 'pages' => '36', 'tagged' => 0])->pages)->toBe(36)
         ->and(Status::fromArray(['tagged' => 0])->tagged)->toBeFalse()
-        ->and(Status::fromArray([])->tagged)->toBeNull();
+        ->and(Status::fromArray([])->tagged)->toBeNull()
+        ->and(Status::fromArray(['attempts' => '2'])->attempts)->toBe(2)
+        ->and(Status::fromArray([])->attempts)->toBe(0);
 });
 
 it('round-trips and merges changes', function () {
