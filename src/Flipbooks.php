@@ -16,6 +16,8 @@ use Throwable;
  *   wp-content/uploads/flipbooks/{attachment-id}/{build}/pages/…
  *
  * A new build only becomes active once it is complete; the previous edition stays online until then.
+ * Afterwards the previous build is kept until the next switch, so pages from a full-page cache that
+ * still point at it keep working.
  */
 final class Flipbooks
 {
@@ -189,6 +191,8 @@ final class Flipbooks
                 return;
             }
 
+            $previous = self::status($id)->active;
+
             self::writeStatus($id, [
                 'state' => Status::READY,
                 'active' => $build,
@@ -196,7 +200,10 @@ final class Flipbooks
                 'tagged' => $manifest->tagged,
                 'error' => null,
             ]);
-            self::prune($id, $build);
+            self::prune($id, [$build, $previous]);
+
+            /** Fires after a new build became active, e.g. to purge cached pages. */
+            do_action('mindtwo_flipbook_published', $id, $build);
         } catch (Throwable $e) {
             Builder::deleteDirectory($target);
 
@@ -231,11 +238,15 @@ final class Flipbooks
         delete_post_meta($id, Status::META_KEY);
     }
 
-    /** Removes every build except the given one. */
-    private static function prune(int $id, string $keep): void
+    /**
+     * Removes every build except the given ones.
+     *
+     * @param  list<string|null>  $keep
+     */
+    private static function prune(int $id, array $keep): void
     {
         foreach (glob(self::directory($id).'/*', GLOB_ONLYDIR) ?: [] as $dir) {
-            if (basename($dir) !== $keep) {
+            if (! in_array(basename($dir), $keep, true)) {
                 Builder::deleteDirectory($dir);
             }
         }

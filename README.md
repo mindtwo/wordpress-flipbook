@@ -80,8 +80,19 @@ add_filter('mindtwo_flipbook_options', fn (array $options) => ['widths' => [1000
 ## Notes
 
 - Pages are stored in `wp-content/uploads/flipbooks/{attachment-id}/{build}/`. Every conversion
-  writes a new build; the active one is switched afterwards and older builds are deleted. Deleting
-  the PDF deletes its flipbook.
+  writes a new build; the active one is switched afterwards. The previous build is kept until the
+  next switch, so pages served from a full-page cache keep working; older builds are deleted.
+  Deleting the PDF deletes its flipbook.
+- After every switch the action `mindtwo_flipbook_published` fires with the attachment ID and the
+  build, e.g. to purge the page cache:
+
+  ```php
+  add_action('mindtwo_flipbook_published', function (int $id, string $build): void {
+      if (function_exists('rocket_clean_domain')) {
+          rocket_clean_domain(); // WP Rocket
+      }
+  }, 10, 2);
+  ```
 - A conversion takes about 1–2 seconds per page. On sites with little traffic WP-Cron starts late;
   a real cron (`wp cron event run --due-now`) or Action Scheduler makes it reliable.
 - The text version depends on the PDF. Export PDFs as **PDF/UA** for full accessibility.
