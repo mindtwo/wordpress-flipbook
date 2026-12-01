@@ -26,8 +26,13 @@ final class Plugin
             wp_set_script_translations('mindtwo-flipbook-editor-script', self::TEXT_DOMAIN, $dir.'/languages');
         });
 
-        // New uploads, replacements and deletions.
-        add_action('add_attachment', static fn (int $id) => Flipbooks::queue($id));
+        // New uploads, replacements and deletions. Without conversion on upload, a PDF is converted
+        // when a page that embeds it is viewed for the first time.
+        add_action('add_attachment', static function (int $id): void {
+            if (Flipbooks::isPdf($id) && apply_filters('mindtwo_flipbook_convert_on_upload', true, $id)) {
+                Flipbooks::queue($id);
+            }
+        });
         add_action('delete_attachment', static function (int $id): void {
             if (Flipbooks::isPdf($id)) {
                 Flipbooks::delete($id);

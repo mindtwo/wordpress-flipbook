@@ -77,6 +77,14 @@ changed with a filter:
 add_filter('mindtwo_flipbook_options', fn (array $options) => ['widths' => [1000, 2000]] + $options);
 ```
 
+Every uploaded PDF is converted right away. Sites with many PDFs that are never embedded (invoices,
+data sheets) can convert a PDF only when a page that embeds it is viewed for the first time; the
+filter receives the attachment ID:
+
+```php
+add_filter('mindtwo_flipbook_convert_on_upload', '__return_false');
+```
+
 ## Notes
 
 - Pages are stored in `wp-content/uploads/flipbooks/{attachment-id}/{build}/`. Every conversion

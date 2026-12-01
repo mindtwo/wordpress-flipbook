@@ -17,4 +17,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Overview **Media → Flipbooks** with status, progress, errors, accessibility hint and regenerate.
 - Viewer files are published to the uploads directory per version (works with Bedrock).
 - Filter `mindtwo_flipbook_options` for image widths, format, quality and page limit.
+- Filter `mindtwo_flipbook_convert_on_upload` to convert a PDF only when it is first embedded instead of on upload.
 - English and German interface, release ZIP via `bin/build-zip.sh`.
