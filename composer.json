@@ -1,0 +1,83 @@
+{
+    "name": "mindtwo/wordpress-flipbook",
+    "description": "WordPress plugin that turns PDFs from the media library into self-hosted, accessible page-flip flipbooks, with a block and a shortcode.",
+    "keywords": [
+        "mindtwo",
+        "wordpress",
+        "wordpress-plugin",
+        "flipbook",
+        "pdf",
+        "accessibility"
+    ],
+    "homepage": "https://github.com/mindtwo/wordpress-flipbook",
+    "license": "MIT",
+    "type": "wordpress-plugin",
+    "authors": [
+        {
+            "name": "mindtwo GmbH",
+            "email": "info@mindtwo.de",
+            "homepage": "https://www.mindtwo.de",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "composer/installers": "^1.0|^2.0",
+        "mindtwo/base-flipbook": "^1.0"
+    },
+    "require-dev": {
+        "brain/monkey": "^2.8",
+        "laravel/pint": "^1.13",
+        "pestphp/pest": "^2.34|^3.0|^4.0",
+        "php-stubs/wordpress-stubs": "^6.5",
+        "phpstan/phpstan": "^1.11|^2.0",
+        "szepeviktor/phpstan-wordpress": "^1.3|^2.0"
+    },
+    "repositories": {
+        "base-flipbook": {
+            "type": "path",
+            "url": "../base-flipbook",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "mindtwo/base-flipbook": "1.0.0"
+                }
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Mindtwo\\Flipbook\\WordPress\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Mindtwo\\Flipbook\\WordPress\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
+        "format": "vendor/bin/pint",
+        "lint": "vendor/bin/pint --test",
+        "test": "vendor/bin/pest",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "composer/installers": true
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.x-dev"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

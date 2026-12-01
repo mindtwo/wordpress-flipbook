@@ -1,0 +1,69 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+        stability: [prefer-stable]
+        include:
+          - php: '8.2'
+            stability: prefer-lowest
+
+    name: PHP ${{ matrix.php }} (${{ matrix.stability }})
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd
+          coverage: none
+
+      # The conversion tests are skipped without poppler-utils.
+      - name: Install poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
+      # The path repository ../base-flipbook only exists in the monorepo
+      # (mindtwo/flipbook.mindtwo.packages); standalone, the core comes from Packagist.
+      - name: Drop the monorepo path repository when building standalone
+        run: |
+          if [ ! -d ../base-flipbook ]; then
+            composer config --unset repositories.base-flipbook
+          fi
+
+      - run: composer update --${{ matrix.stability }} --prefer-stable --no-interaction --no-progress
+
+      - run: vendor/bin/pest --ci
+
+  zip-build:
+    runs-on: ubuntu-latest
+    name: Release ZIP build on PHP 8.2
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+
+      # bin/build-zip.sh resolves mindtwo/base-flipbook from Packagist.
+      - name: Build the ZIP with the version from the plugin header
+        run: |
+          version="$(sed -n 's/^ \* Version: *//p' wordpress-flipbook.php | tr -d '[:space:]')"
+          bin/build-zip.sh "$version" dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wordpress-flipbook-zip
+          path: dist/*.zip

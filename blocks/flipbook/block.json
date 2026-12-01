@@ -1,0 +1,22 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "mindtwo/flipbook",
+    "title": "Flipbook",
+    "category": "media",
+    "icon": "book",
+    "description": "Page-flip view of a PDF from the media library.",
+    "keywords": ["pdf", "magazine", "catalogue", "brochure"],
+    "textdomain": "mindtwo-flipbook",
+    "attributes": {
+        "id": { "type": "number" },
+        "title": { "type": "string", "default": "" },
+        "download": { "type": "boolean", "default": true }
+    },
+    "supports": {
+        "html": false,
+        "align": ["wide", "full"],
+        "spacing": { "margin": true }
+    },
+    "editorScript": "file:./editor.js"
+}
