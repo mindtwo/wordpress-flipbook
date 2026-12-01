@@ -93,8 +93,9 @@ add_filter('mindtwo_flipbook_options', fn (array $options) => ['widths' => [1000
       }
   }, 10, 2);
   ```
-- A conversion takes about 1–2 seconds per page. On sites with little traffic WP-Cron starts late;
-  a real cron (`wp cron event run --due-now`) or Action Scheduler makes it reliable.
+- A conversion takes about 1–2 seconds per page. WP-Cron starts it with the next request to the
+  site, so on sites with little traffic it may start late; a real cron (`DISABLE_WP_CRON` plus
+  `wp cron event run --due-now`) or Action Scheduler makes it reliable.
 - The text version depends on the PDF. Export PDFs as **PDF/UA** for full accessibility.
 - The PDF stays a regular public file. Disabling the download only hides the link.
 

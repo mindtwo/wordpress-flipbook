@@ -184,8 +184,9 @@ final class Flipbooks
             return;
         }
 
+        // Due at once; wp_cron() starts it with the next request, or the system cron does. No
+        // spawn_cron() here: it ignores DISABLE_WP_CRON and would run from the frontend render.
         wp_schedule_single_event(time(), self::HOOK, $args);
-        spawn_cron();
     }
 
     /** Runs a queued conversion (WP-Cron or Action Scheduler). */
