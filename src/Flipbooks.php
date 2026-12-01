@@ -128,8 +128,12 @@ final class Flipbooks
 
         $args = [$id, $fingerprint];
 
-        if (function_exists('as_enqueue_async_action')) {
-            as_enqueue_async_action(self::HOOK, $args, self::GROUP, true); // unique: no second run of the same version
+        if (function_exists('as_enqueue_async_action') && function_exists('as_has_scheduled_action')) {
+            // Not the "unique" flag: it compares hook and group only, so it would drop the
+            // conversions of all other PDFs. The arguments identify the file version.
+            if (! as_has_scheduled_action(self::HOOK, $args, self::GROUP)) {
+                as_enqueue_async_action(self::HOOK, $args, self::GROUP);
+            }
 
             return;
         }
