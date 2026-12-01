@@ -60,12 +60,16 @@ final class Flipbooks
         return $status;
     }
 
-    /** Changes whenever the file is replaced. */
+    /**
+     * Changes whenever the file is replaced. Uses the path relative to the uploads directory, so
+     * deploys into a new release directory or moving the site keep every flipbook current.
+     */
     public static function fingerprint(int $id): string
     {
         $file = (string) get_attached_file($id);
+        $relative = (string) get_post_meta($id, '_wp_attached_file', true);
 
-        return substr(md5($id.'|'.$file.'|'.(string) @filesize($file).'|'.(string) @filemtime($file)), 0, 10);
+        return substr(md5($id.'|'.$relative.'|'.(string) @filesize($file).'|'.(string) @filemtime($file)), 0, 10);
     }
 
     public static function directory(int $id): string
