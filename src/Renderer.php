@@ -70,7 +70,8 @@ final class Renderer
             'id' => 'flipbook-'.$id,
             'class' => $attributes['class'],
             'title' => $title,
-            'pdf_url' => $attributes['download'] ? (string) wp_get_attachment_url($id) : null,
+            // Versioned, so browsers and CDNs fetch a replaced PDF under the same address again.
+            'pdf_url' => $attributes['download'] ? add_query_arg('v', Flipbooks::fingerprint($id), (string) wp_get_attachment_url($id)) : null,
             'pdf_size' => Html::fileSize((int) @filesize($file), $lang),
             'lang' => $lang,
         ];

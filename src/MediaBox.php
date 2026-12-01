@@ -101,10 +101,7 @@ final class MediaBox
         }
 
         clearstatcache(true, $target);
-        $metadata = wp_get_attachment_metadata($id);
-        $metadata = is_array($metadata) ? $metadata : [];
-        $metadata['filesize'] = (int) filesize($target);
-        wp_update_attachment_metadata($id, $metadata);
+        self::regenerateMetadata($id, $target);
 
         Flipbooks::queue($id, true);
     }
@@ -126,6 +123,26 @@ final class MediaBox
         if ($message !== null) {
             echo '<div class="notice notice-error is-dismissible"><p>'.esc_html($message).'</p></div>';
         }
+    }
+
+    /**
+     * File size and PDF previews (rendered by Imagick) of the new file; offload plugins hook into
+     * this as well. The old previews are deleted first, WordPress would otherwise keep them and
+     * name the new ones "-pdf-1.jpg".
+     */
+    private static function regenerateMetadata(int $id, string $file): void
+    {
+        $metadata = wp_get_attachment_metadata($id);
+        $sizes = is_array($metadata) && is_array($metadata['sizes'] ?? null) ? $metadata['sizes'] : [];
+
+        foreach ($sizes as $size) {
+            if (is_array($size) && is_string($size['file'] ?? null) && $size['file'] !== '') {
+                wp_delete_file(dirname($file).'/'.wp_basename($size['file']));
+            }
+        }
+
+        require_once ABSPATH.'wp-admin/includes/image.php';
+        wp_update_attachment_metadata($id, wp_generate_attachment_metadata($id, $file));
     }
 
     /** WordPress reports "Media file updated." regardless; the reason is shown after the redirect. */
