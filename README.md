@@ -29,7 +29,7 @@ Requirements: WordPress 6.5+, PHP 8.2+ with GD, poppler-utils on the server
 
 Build the ZIP (also attached to every CI run as artifact) and upload it under
 **Plugins → Add New → Upload Plugin**. The ZIP bundles its `vendor/` directory. Until
-`mindtwo/base-flipbook` 1.0.0 is on Private Packagist, the script needs a local checkout of it:
+`mindtwo/base-flipbook` is published on Packagist, the script needs a local checkout of it:
 
 ```bash
 BASE_FLIPBOOK_PATH=../base-flipbook bin/build-zip.sh 1.0.0   # writes dist/wordpress-flipbook-1.0.0.zip
@@ -37,18 +37,20 @@ BASE_FLIPBOOK_PATH=../base-flipbook bin/build-zip.sh 1.0.0   # writes dist/wordp
 
 ### Composer-based WordPress (Bedrock)
 
-The packages are private and installed through mindtwo's Private Packagist. Add the repository
-once (per project or with `--global`) and keep the credentials for `repo.packagist.com` in the
-Composer auth (`~/.composer/auth.json`, or `COMPOSER_AUTH` on servers and in CI):
+Until the packages are published on Packagist, add the repositories to the project's
+`composer.json` first:
+
+```json
+"repositories": [
+    { "type": "vcs", "url": "https://github.com/mindtwo/base-flipbook" },
+    { "type": "vcs", "url": "https://github.com/mindtwo/wordpress-flipbook" }
+]
+```
 
 ```bash
-composer config repositories.mindtwo composer https://repo.packagist.com/mindtwo/
 composer require mindtwo/wordpress-flipbook
 wp plugin activate wordpress-flipbook
 ```
-
-Until 1.0.0 is tagged, require the development versions instead:
-`composer require mindtwo/wordpress-flipbook:@dev mindtwo/base-flipbook:@dev`.
 
 The viewer files are copied from the package into `wp-content/uploads/flipbook-assets/{version}/`
 on first use, so they are reachable even when `vendor/` lies outside the web root.
@@ -136,8 +138,7 @@ post meta in memory; the conversion tests need poppler-utils and are skipped wit
 
 Check out [`base-flipbook`](https://github.com/mindtwo/base-flipbook) next to this repository; the
 core resolves through the path repository `../base-flipbook`. CI checks it out the same way (branch
-of the same name if it exists, otherwise `main`); while the repositories are private this needs
-the organisation secret `MINDTWO_PACKAGES_TOKEN` with read access to `mindtwo/base-flipbook`. Translations: `languages/` (PHP `.l10n.php` for the
+of the same name if it exists, otherwise `main`). Translations: `languages/` (PHP `.l10n.php` for the
 server, JSON for the block editor).
 
 ## License
