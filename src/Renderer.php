@@ -6,6 +6,7 @@ namespace Mindtwo\Flipbook\WordPress;
 
 use Mindtwo\Flipbook\Assets;
 use Mindtwo\Flipbook\Html;
+use RuntimeException;
 use WP_HTML_Tag_Processor;
 
 /**
@@ -60,7 +61,7 @@ final class Renderer
             Flipbooks::queue($id);
         }
 
-        self::enqueueAssets();
+        $assets = self::enqueueAssets();
 
         $lang = (string) get_bloginfo('language');
         $published = Flipbooks::published($id);
@@ -76,7 +77,7 @@ final class Renderer
             'lang' => $lang,
         ];
 
-        return $published
+        return $published && $assets
             ? Html::viewer($published['manifest'], $published['url'], $common + ['hash_key' => $attributes['hash_key'] ?: null])
             : Html::placeholder($common + ['processing' => Flipbooks::status($id)->isPending()]);
     }
@@ -84,11 +85,12 @@ final class Renderer
     /**
      * The viewer files are copied from the Composer package into the uploads directory once per
      * version, so they are reachable even when vendor/ lies outside the web root (Bedrock).
+     * False if they cannot be published: the page then shows the placeholder with the download.
      */
-    public static function enqueueAssets(): void
+    public static function enqueueAssets(): bool
     {
         if (wp_script_is(self::HANDLE, 'enqueued')) {
-            return;
+            return true;
         }
 
         $version = Assets::version();
@@ -97,10 +99,16 @@ final class Renderer
         $url = trailingslashit($uploads['baseurl']).'flipbook-assets/'.$version;
 
         if (! is_file($dir.'/flipbook.js')) {
-            Assets::publish($dir);
+            try {
+                Assets::publish($dir);
+            } catch (RuntimeException) {
+                return false; // the uploads directory is not writable
+            }
         }
 
         wp_enqueue_style(self::HANDLE, $url.'/flipbook.css', [], $version);
         wp_enqueue_script(self::HANDLE, $url.'/flipbook.js', [], $version, ['strategy' => 'defer', 'in_footer' => true]);
+
+        return true;
     }
 }

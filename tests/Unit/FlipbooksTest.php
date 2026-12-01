@@ -75,6 +75,15 @@ it('queues a current file only when forced, as a new run', function () {
         ->and($this->wp->jobs[1][1][2])->toBe($this->wp->status(1)->run);
 });
 
+it('converts a ready flipbook again when its files are gone', function () {
+    $this->wp->setStatus(1, ['state' => Status::READY, 'version' => Flipbooks::fingerprint(1), 'run' => 'r1', 'active' => 'gone']);
+    expect(Flipbooks::isCurrent(1))->toBeFalse();
+
+    mkdir(Flipbooks::directory(1).'/gone', 0775, true);
+    file_put_contents(Flipbooks::directory(1).'/gone/flipbook.json', '{}');
+    expect(Flipbooks::isCurrent(1))->toBeTrue();
+});
+
 it('restarts an abandoned conversion until three attempts, then fails with a hint', function () {
     $abandoned = ['state' => Status::PROCESSING, 'version' => Flipbooks::fingerprint(1), 'run' => 'old', 'updated' => time() - 3600];
 

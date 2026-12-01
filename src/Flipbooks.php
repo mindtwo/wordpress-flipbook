@@ -102,13 +102,18 @@ final class Flipbooks
 
     /**
      * Has the current file already been queued or converted? An abandoned conversion does not
-     * count, so it is started again.
+     * count, nor does a ready one whose files are gone (database copied without the uploads,
+     * restored backup), so both are started again.
      */
     public static function isCurrent(int $id): bool
     {
         $status = self::status($id);
 
-        return $status->version === self::fingerprint($id) && ! $status->isStale(time(), self::staleAfter());
+        if ($status->version !== self::fingerprint($id) || $status->isStale(time(), self::staleAfter())) {
+            return false;
+        }
+
+        return $status->state !== Status::READY || is_readable(self::directory($id).'/'.$status->active.'/'.Manifest::FILENAME);
     }
 
     public static function staleAfter(): int

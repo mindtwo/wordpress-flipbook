@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mindtwo\Flipbook\WordPress;
 
 use Mindtwo\Flipbook\Builder;
+use WP_Post;
 
 final class Plugin
 {
@@ -24,6 +25,16 @@ final class Plugin
             ]);
 
             add_shortcode('flipbook', static fn (mixed $attributes): string => Renderer::render($attributes));
+        });
+
+        // Classic themes print the head before the content is rendered: enqueue the viewer early
+        // when the post embeds a flipbook, so its stylesheet does not arrive in the footer.
+        add_action('wp_enqueue_scripts', static function (): void {
+            $post = get_post();
+
+            if (is_singular() && $post instanceof WP_Post && (has_block('mindtwo/flipbook', $post) || has_shortcode($post->post_content, 'flipbook'))) {
+                Renderer::enqueueAssets();
+            }
         });
 
         add_action('enqueue_block_editor_assets', static function () use ($dir): void {
