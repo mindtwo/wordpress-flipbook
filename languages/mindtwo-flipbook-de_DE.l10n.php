@@ -25,6 +25,8 @@ return [
         'Conversion started.' => 'Umwandlung gestartet.',
         'poppler-utils (pdftoppm) are missing on the server, so no flipbooks can be created. Please ask your developers to run: sudo apt install poppler-utils' => 'Auf dem Server fehlen die poppler-utils (pdftoppm), daher können keine Flipbooks erzeugt werden. Bitte die Entwicklung informieren: sudo apt install poppler-utils',
         'No PDFs yet.' => 'Noch keine PDFs vorhanden.',
+        'The PHP extension GD is missing on the server, so no flipbooks can be created. Please ask your hosting provider to enable it.' => 'Auf dem Server fehlt die PHP-Erweiterung GD, daher können keine Flipbooks erzeugt werden. Bitten Sie Ihren Hosting-Anbieter, sie zu aktivieren.',
+        'The PHP function proc_open is disabled on the server, so no flipbooks can be created. Please ask your hosting provider to enable it.' => 'Auf dem Server ist die PHP-Funktion proc_open deaktiviert, daher können keine Flipbooks erzeugt werden. Bitten Sie Ihren Hosting-Anbieter, sie freizugeben.',
         'File' => 'Datei',
         'Status' => 'Status',
         'Pages' => 'Seiten',
