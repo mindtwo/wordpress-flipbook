@@ -109,6 +109,8 @@ add_filter('mindtwo_flipbook_convert_on_upload', '__return_false');
 - A conversion takes about 1–2 seconds per page. WP-Cron starts it with the next request to the
   site, so on sites with little traffic it may start late; a real cron (`DISABLE_WP_CRON` plus
   `wp cron event run --due-now`) or Action Scheduler makes it reliable.
+- Deactivating the plugin cancels pending conversions. Deleting it under **Plugins** removes the
+  flipbooks, the viewer files and the conversion status; the PDFs stay in the media library.
 - The text version depends on the PDF. Export PDFs as **PDF/UA** for full accessibility.
 - The PDF stays a regular public file. Disabling the download only hides the link.
 

@@ -37,6 +37,7 @@ return [
         'The PDF was not replaced: the file is larger than the upload limit of %s.' => 'Das PDF wurde nicht ersetzt: Die Datei ist größer als das Upload-Limit von %s.',
         'The PDF was not replaced: the file is not a PDF.' => 'Das PDF wurde nicht ersetzt: Die Datei ist kein PDF.',
         'The PDF was not replaced: the upload failed. Please try again.' => 'Das PDF wurde nicht ersetzt: Der Upload ist fehlgeschlagen. Bitte versuchen Sie es erneut.',
+        'mindtwo Flipbook cannot run because its vendor/ directory is missing. Install the release ZIP or run "composer install" in the plugin directory.' => 'mindtwo Flipbook kann nicht ausgeführt werden, weil das Verzeichnis vendor/ fehlt. Installieren Sie das Release-ZIP oder führen Sie im Plugin-Verzeichnis „composer install“ aus.',
         "block title\4Flipbook" => 'Flipbook',
         "block description\4Page-flip view of a PDF from the media library." => 'Blätteransicht eines PDFs aus der Mediathek.',
         "block keyword\4pdf" => 'pdf',

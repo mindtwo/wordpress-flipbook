@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Mindtwo\Flipbook\WordPress;
 
+use Mindtwo\Flipbook\Builder;
+
 final class Plugin
 {
     public const TEXT_DOMAIN = 'mindtwo-flipbook';
@@ -11,6 +13,8 @@ final class Plugin
     public static function boot(string $pluginFile): void
     {
         $dir = dirname($pluginFile);
+
+        register_deactivation_hook($pluginFile, [self::class, 'deactivate']);
 
         add_action('init', static function () use ($pluginFile, $dir): void {
             load_plugin_textdomain(self::TEXT_DOMAIN, false, dirname(plugin_basename($pluginFile)).'/languages');
@@ -52,5 +56,29 @@ final class Plugin
             (new AdminPage)->register();
             (new MediaBox)->register();
         }
+    }
+
+    /**
+     * Cancels pending conversions. After reactivation they count as abandoned and are started
+     * again on the next view of a page that embeds the PDF.
+     */
+    public static function deactivate(): void
+    {
+        wp_unschedule_hook(Flipbooks::HOOK);
+
+        if (function_exists('as_unschedule_all_actions')) {
+            as_unschedule_all_actions(Flipbooks::HOOK);
+        }
+    }
+
+    /** Removes the flipbooks, the published viewer files and the status. The PDFs stay. */
+    public static function uninstall(): void
+    {
+        self::deactivate();
+
+        $uploads = trailingslashit(wp_upload_dir()['basedir']);
+        Builder::deleteDirectory($uploads.'flipbooks');
+        Builder::deleteDirectory($uploads.'flipbook-assets');
+        delete_post_meta_by_key(Status::META_KEY);
     }
 }

@@ -32,4 +32,12 @@ if (! class_exists(Mindtwo\Flipbook\WordPress\Plugin::class)) {
 
 if (class_exists(Mindtwo\Flipbook\WordPress\Plugin::class)) {
     Mindtwo\Flipbook\WordPress\Plugin::boot(__FILE__);
+} else {
+    // A source checkout without its dependencies: say so instead of silently doing nothing.
+    add_action('admin_notices', static function (): void {
+        if (current_user_can('activate_plugins')) {
+            load_plugin_textdomain('mindtwo-flipbook', false, dirname(plugin_basename(__FILE__)).'/languages');
+            echo '<div class="notice notice-error"><p>'.esc_html__('mindtwo Flipbook cannot run because its vendor/ directory is missing. Install the release ZIP or run "composer install" in the plugin directory.', 'mindtwo-flipbook').'</p></div>';
+        }
+    });
 }

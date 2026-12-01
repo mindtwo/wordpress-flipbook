@@ -6,5 +6,6 @@ parameters:
     paths:
         - src
         - wordpress-flipbook.php
+        - uninstall.php
     phpVersion: 80200
     treatPhpDocTypesAsCertain: false
