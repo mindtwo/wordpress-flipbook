@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Block "Flipbook" (media placeholder, preview, title, download toggle) and shortcode `[flipbook]`.
+- Block "Flipbook" (media placeholder, preview, title, download toggle, wide/full alignment, margin, additional CSS class) and shortcode `[flipbook]`.
 - Conversion of uploaded PDFs in the background via Action Scheduler or WP-Cron; builds are versioned, the previous edition stays online until the new one is complete.
 - Robust conversions: a conversion without progress for 15 minutes (filter `mindtwo_flipbook_stale_after`) is started again, and a run for an outdated file never replaces a newer edition.
 - Box *Flipbook* on the edit screen of a PDF: status, shortcode, **Replace PDF** under the same ID and URL, regenerate. Support for "Enable Media Replace".

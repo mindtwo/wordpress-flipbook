@@ -6,6 +6,7 @@ namespace Mindtwo\Flipbook\WordPress;
 
 use Mindtwo\Flipbook\Assets;
 use Mindtwo\Flipbook\Html;
+use WP_HTML_Tag_Processor;
 
 /**
  * Frontend output for the block and the shortcode.
@@ -14,6 +15,36 @@ final class Renderer
 {
     public const HANDLE = 'mindtwo-flipbook';
 
+    /**
+     * The block: classes and styles of the block supports (alignment, margin, additional CSS
+     * class) go onto the flipbook element itself, so modifiers like mt-flipbook--dark apply.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public static function block(array $attributes): string
+    {
+        $html = self::render($attributes);
+        $supports = new WP_HTML_Tag_Processor('<div '.get_block_wrapper_attributes().'>');
+        $root = new WP_HTML_Tag_Processor($html);
+
+        if ($html === '' || ! $supports->next_tag() || ! $root->next_tag()) {
+            return $html;
+        }
+
+        foreach ($supports->class_list() as $class) {
+            $root->add_class($class);
+        }
+
+        $style = $supports->get_attribute('style');
+
+        if (is_string($style) && $style !== '') {
+            $root->set_attribute('style', $style);
+        }
+
+        return $root->get_updated_html();
+    }
+
+    /** The shortcode, and the markup of the block. */
     public static function render(mixed $attributes): string
     {
         $attributes = Attributes::normalize($attributes);

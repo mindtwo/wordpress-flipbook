@@ -52,7 +52,9 @@ on first use, so they are reachable even when `vendor/` lies outside the web roo
 
 ## Usage
 
-Block: insert **Flipbook**, choose a PDF, publish. Shortcode:
+Block: insert **Flipbook**, choose a PDF, publish. The block supports wide and full alignment and
+a margin; an additional CSS class (block settings → Advanced), e.g. `mt-flipbook--dark`, is set on
+the flipbook itself. Shortcode:
 
 ```text
 [flipbook id="123"]

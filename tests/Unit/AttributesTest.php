@@ -9,9 +9,9 @@ it('normalises shortcode attributes', function () {
         ->toBe(['id' => 42, 'title' => 'Magazin', 'download' => false, 'class' => 'mt-flipbook--dark my-12', 'hash_key' => '']);
 });
 
-it('normalises block attributes', function () {
+it('normalises block attributes and leaves className to the block supports', function () {
     expect(Attributes::normalize(['id' => 7, 'download' => true, 'className' => 'alignwide']))
-        ->toMatchArray(['id' => 7, 'download' => true, 'class' => 'alignwide']);
+        ->toMatchArray(['id' => 7, 'download' => true, 'class' => '']);
 });
 
 it('defaults to download on and rejects unsafe values', function () {

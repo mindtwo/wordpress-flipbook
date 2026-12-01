@@ -16,7 +16,7 @@ final class Plugin
             load_plugin_textdomain(self::TEXT_DOMAIN, false, dirname(plugin_basename($pluginFile)).'/languages');
 
             register_block_type($dir.'/blocks/flipbook', [
-                'render_callback' => static fn (array $attributes): string => Renderer::render($attributes),
+                'render_callback' => static fn (array $attributes): string => Renderer::block($attributes),
             ]);
 
             add_shortcode('flipbook', static fn (mixed $attributes): string => Renderer::render($attributes));

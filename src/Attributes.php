@@ -20,7 +20,7 @@ final class Attributes
             'id' => max(0, (int) ($attributes['id'] ?? $attributes['pdf'] ?? 0)),
             'title' => trim((string) ($attributes['title'] ?? '')),
             'download' => self::bool($attributes['download'] ?? true),
-            'class' => self::classes((string) ($attributes['class'] ?? $attributes['className'] ?? '')),
+            'class' => self::classes((string) ($attributes['class'] ?? '')),
             'hash_key' => (string) preg_replace('/[^a-z0-9_-]/i', '', (string) ($attributes['hash_key'] ?? '')),
         ];
     }
