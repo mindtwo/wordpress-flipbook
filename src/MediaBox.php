@@ -17,6 +17,9 @@ final class MediaBox
 
     private const FIELD = 'mindtwo_flipbook_file';
 
+    /** Query argument that reports a failed replacement after the redirect. */
+    private const ERROR = 'mindtwo-flipbook-error';
+
     public function register(): void
     {
         add_action('add_meta_boxes_attachment', function (WP_Post $post): void {
@@ -32,6 +35,8 @@ final class MediaBox
         });
 
         add_action('edit_attachment', [$this, 'save']);
+        add_action('admin_notices', [$this, 'notice']);
+        add_filter('removable_query_args', static fn (array $args): array => [...$args, self::ERROR]);
     }
 
     public function render(WP_Post $post): void
@@ -44,7 +49,11 @@ final class MediaBox
         echo '<p><code>[flipbook id="'.$id.'"]</code></p>';
         echo '<p><label for="'.self::FIELD.'"><strong>'.esc_html__('Replace PDF', 'mindtwo-flipbook').'</strong></label><br>';
         echo '<input type="file" id="'.self::FIELD.'" name="'.self::FIELD.'" accept="application/pdf"></p>';
-        echo '<p class="description">'.esc_html__('Uploads a new edition under the same address. Pages that use this PDF show the new edition as soon as it is converted.', 'mindtwo-flipbook').'</p>';
+        echo '<p class="description">'.esc_html__('Uploads a new edition under the same address. Pages that use this PDF show the new edition as soon as it is converted.', 'mindtwo-flipbook').' '.esc_html(sprintf(
+            /* translators: %s: maximum upload size, e.g. "64 MB" */
+            __('Maximum file size: %s.', 'mindtwo-flipbook'),
+            size_format(wp_max_upload_size()),
+        )).'</p>';
         echo '<p><a class="button" href="'.esc_url(AdminPage::regenerateUrl($id)).'">'.esc_html__('Regenerate', 'mindtwo-flipbook').'</a></p>';
     }
 
@@ -57,15 +66,37 @@ final class MediaBox
         }
 
         $upload = $_FILES[self::FIELD] ?? null;
+        $error = is_array($upload) ? (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE) : UPLOAD_ERR_NO_FILE;
 
-        if (! is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || ! is_uploaded_file((string) $upload['tmp_name'])) {
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            return; // nothing to replace
+        }
+
+        if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+            self::fail('size');
+
+            return;
+        }
+
+        if (! is_array($upload) || $error !== UPLOAD_ERR_OK || ! is_uploaded_file((string) $upload['tmp_name'])) {
+            self::fail('upload');
+
             return;
         }
 
         $check = wp_check_filetype_and_ext((string) $upload['tmp_name'], (string) $upload['name'], ['pdf' => 'application/pdf']);
+
+        if (($check['type'] ?? '') !== 'application/pdf') {
+            self::fail('type');
+
+            return;
+        }
+
         $target = (string) get_attached_file($id);
 
-        if (($check['type'] ?? '') !== 'application/pdf' || $target === '' || ! move_uploaded_file((string) $upload['tmp_name'], $target)) {
+        if ($target === '' || ! move_uploaded_file((string) $upload['tmp_name'], $target)) {
+            self::fail('upload');
+
             return;
         }
 
@@ -76,5 +107,30 @@ final class MediaBox
         wp_update_attachment_metadata($id, $metadata);
 
         Flipbooks::queue($id, true);
+    }
+
+    public function notice(): void
+    {
+        $code = isset($_GET[self::ERROR]) ? sanitize_key(wp_unslash((string) $_GET[self::ERROR])) : '';
+        $message = match ($code) {
+            'size' => sprintf(
+                /* translators: %s: maximum upload size, e.g. "64 MB" */
+                __('The PDF was not replaced: the file is larger than the upload limit of %s.', 'mindtwo-flipbook'),
+                size_format(wp_max_upload_size()),
+            ),
+            'type' => __('The PDF was not replaced: the file is not a PDF.', 'mindtwo-flipbook'),
+            'upload' => __('The PDF was not replaced: the upload failed. Please try again.', 'mindtwo-flipbook'),
+            default => null,
+        };
+
+        if ($message !== null) {
+            echo '<div class="notice notice-error is-dismissible"><p>'.esc_html($message).'</p></div>';
+        }
+    }
+
+    /** WordPress reports "Media file updated." regardless; the reason is shown after the redirect. */
+    private static function fail(string $code): void
+    {
+        add_filter('redirect_post_location', static fn (string $location): string => add_query_arg(self::ERROR, $code, $location));
     }
 }
