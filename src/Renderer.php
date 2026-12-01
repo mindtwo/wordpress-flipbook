@@ -32,7 +32,9 @@ final class Renderer
             return $html;
         }
 
-        foreach ($supports->class_list() as $class) {
+        $classes = $supports->get_attribute('class');
+
+        foreach (is_string($classes) ? preg_split('/\s+/', $classes, -1, PREG_SPLIT_NO_EMPTY) ?: [] : [] as $class) {
             $root->add_class($class);
         }
 
